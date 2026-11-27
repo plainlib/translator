@@ -5,7 +5,7 @@
   //-----------------------------------------------------------------------------------
 
 const
-  Languages_Data: array[0..290] of TAppValue = (
+  Languages_Data: array[0..305] of TAppValue = (
     // Languages
     (Code: 'auto'; DisplayName: 'Auto Detect'),
     (Code: 'empty'; DisplayName: 'Auto Detect'),
@@ -297,5 +297,20 @@ const
     (Code: 'jam'; DisplayName: 'Jamaican Creole'),
     (Code: 'ja'; DisplayName: 'Japanese'),
     (Code: 'kaa'; DisplayName: 'Karakalpak'),
-    (Code: 'lmr'; DisplayName: 'Lamalera')
+    (Code: 'lmr'; DisplayName: 'Lamalera'),
+    (Code: 'dsb'; DisplayName: 'Lower Sorbian'),
+    (Code: 'fil'; DisplayName: 'Filipino'),
+    (Code: 'hsb'; DisplayName: 'Upper Sorbian'),
+    (Code: 'ikt'; DisplayName: 'Inuinnaqtun'),
+    (Code: 'lug'; DisplayName: 'Ganda'),
+    (Code: 'lzh'; DisplayName: 'Literary Chinese'),
+    (Code: 'mn-Cyrl'; DisplayName: 'Mongolian (Cyrillic)'),
+    (Code: 'mn-Mong'; DisplayName: 'Mongolian (Traditional Mongolian)'),
+    (Code: 'mww'; DisplayName: 'Hmong Daw'),
+    (Code: 'nya'; DisplayName: 'Chichewa'),
+    (Code: 'otq'; DisplayName: 'Querétaro Otomi'),
+    (Code: 'run'; DisplayName: 'Kirundi'),
+    (Code: 'sr-Cyrl'; DisplayName: 'Serbian (Cyrillic)'),
+    (Code: 'sr-Latn'; DisplayName: 'Serbian (Latin)'),
+    (Code: 'tlh-Latn'; DisplayName: 'Klingon (Latin)')
     );
