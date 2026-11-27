@@ -5,7 +5,7 @@
   //-----------------------------------------------------------------------------------
 
 const
-  Languages_Data: array[0..281] of TAppValue = (
+  Languages_Data: array[0..290] of TAppValue = (
     // Languages
     (Code: 'auto'; DisplayName: 'Auto Detect'),
     (Code: 'empty'; DisplayName: 'Auto Detect'),
@@ -56,6 +56,14 @@ const
     (Code: 'cy'; DisplayName: 'Welsh'),
     (Code: 'war'; DisplayName: 'Waray'),
     (Code: 'hu'; DisplayName: 'Hungarian'),
+    (Code: 'hbs'; DisplayName: 'Serbo-Croatian'),
+    (Code: 'hbs-BS'; DisplayName: 'Bosnian'),
+    (Code: 'hbs-HR'; DisplayName: 'Croatian'),
+    (Code: 'hbs-SR'; DisplayName: 'Serbian'),
+    (Code: 'nn-e'; DisplayName: 'Norwegian Nynorsk (e-mål variant)'),
+    (Code: 'oc-aran'; DisplayName: 'Aranese'),
+    (Code: 'oc-gascon'; DisplayName: 'Gascon'),
+    (Code: 'sc'; DisplayName: 'Sardinian'),
     (Code: 've'; DisplayName: 'Venda'),
     (Code: 'vec'; DisplayName: 'Venetian'),
     (Code: 'wo'; DisplayName: 'Wolof'),
@@ -257,6 +265,7 @@ const
     (Code: 'fy'; DisplayName: 'Frisian'),
     (Code: 'fur'; DisplayName: 'Friulian'),
     (Code: 'ff'; DisplayName: 'Fula'),
+    (Code: 'frp'; DisplayName: 'Franco-Provencal'),
     (Code: 'ha'; DisplayName: 'Hausa'),
     (Code: 'hil'; DisplayName: 'Hiligaynon'),
     (Code: 'hi'; DisplayName: 'Hindi'),
