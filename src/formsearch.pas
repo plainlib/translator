@@ -32,6 +32,20 @@ type
     destructor Destroy; override;
   end;
 
+  // Background search worker; HistoryFind only reads the loaded items, so
+  // concurrent calls from the main thread and this worker are safe
+  TSearchThread = class(TThread)
+  private
+    FTranslate: TCustomTranslate;
+    FFilter: string;
+    FResults: TIntegerArray;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(ATranslate: TCustomTranslate; const AFilter: string);
+    property Results: TIntegerArray read FResults;
+  end;
+
   { TFrmSearch }
 
   TFrmSearch = class(TForm)
@@ -66,7 +80,11 @@ type
     FFlagHeight: integer;
     // Minimum row height needed for the stacked (flag above name) layout
     FStackedRowHeight: integer;
+    // Currently running search; nil when idle or after the last search ends
+    FSearchThread: TSearchThread;
     procedure ApplyFilter;
+    procedure StartSearch(const AFilter: string);
+    procedure SearchDone(Sender: TObject);
     procedure PopulateGrid;
     procedure AdjustColumnWidths;
     function GetLangCellInfo(const ACode: string): TLangCellInfo;
@@ -104,6 +122,26 @@ begin
   inherited Destroy;
 end;
 
+constructor TSearchThread.Create(ATranslate: TCustomTranslate; const AFilter: string);
+begin
+  FTranslate := ATranslate;
+  FFilter := AFilter;
+  FResults := nil;
+  FreeOnTerminate := True;
+  // Created suspended so the caller can wire OnTerminate before the thread starts
+  inherited Create(True);
+end;
+
+procedure TSearchThread.Execute;
+begin
+  if Terminated then
+    Exit;
+  FResults := FTranslate.HistoryFind(FFilter);
+  // Drop results when the caller cancelled this search before it finished
+  if Terminated then
+    FResults := nil;
+end;
+
 constructor TFrmSearch.Create(AOwner: TComponent; ATranslate: TCustomTranslate);
 begin
   FTranslate := ATranslate;
@@ -119,7 +157,7 @@ begin
   Caption := rsearchcaption;
   Filter.TextHint := rsearchhint;
 
-  TimerDebounce.Interval := 300;
+  TimerDebounce.Interval := 1000;
   TimerDebounce.Enabled := False;
   SetLength(FIndices, 0);
 
@@ -144,6 +182,14 @@ end;
 
 procedure TFrmSearch.FormDestroy(Sender: TObject);
 begin
+  // Detach the callback so the worker cannot touch the destroyed form;
+  // FreeOnTerminate releases the thread itself once it finishes
+  if Assigned(FSearchThread) then
+  begin
+    FSearchThread.OnTerminate := nil;
+    FSearchThread.Terminate;
+    FSearchThread := nil;
+  end;
   SetLength(FIndices, 0);
   FreeAndNil(FLangCache);
 end;
@@ -222,6 +268,15 @@ procedure TFrmSearch.ApplyFilter;
 var
   AFilter: string;
 begin
+  // Drop the pending thread reference first; a stale thread that finishes
+  // later will see Sender <> FSearchThread and skip the UI update
+  if Assigned(FSearchThread) then
+  begin
+    FSearchThread.OnTerminate := nil;
+    FSearchThread.Terminate;
+    FSearchThread := nil;
+  end;
+
   if not Assigned(FTranslate) then
   begin
     SetLength(FIndices, 0);
@@ -230,15 +285,39 @@ begin
   end;
 
   AFilter := Trim(Filter.Text);
-  // Empty filter shows nothing until the user types something
-  if AFilter = '' then
+  // Require at least two characters to reduce noise from single-char matches;
+  // Length counts UTF-8 bytes, so use UTF8Length for multibyte scripts
+  if UTF8Length(AFilter) < 2 then
   begin
     SetLength(FIndices, 0);
     PopulateGrid;
     Exit;
   end;
 
-  FIndices := FTranslate.HistoryFind(AFilter);
+  StartSearch(AFilter);
+end;
+
+procedure TFrmSearch.StartSearch(const AFilter: string);
+begin
+  FSearchThread := TSearchThread.Create(FTranslate, AFilter);
+  FSearchThread.OnTerminate := @SearchDone;
+  FSearchThread.Start;
+end;
+
+procedure TFrmSearch.SearchDone(Sender: TObject);
+var
+  T: TSearchThread;
+begin
+  T := TSearchThread(Sender);
+  // Discard results from superseded searches
+  if T <> FSearchThread then
+    Exit;
+  FSearchThread := nil;
+  // A cancelled worker must not touch the UI; a worker that finished with an
+  // empty result still has to clear the grid, so check Terminated, not Results
+  if T.Terminated then
+    Exit;
+  FIndices := T.Results;
   PopulateGrid;
 end;
 

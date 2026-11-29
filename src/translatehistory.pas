@@ -105,7 +105,7 @@ type
     // Date range is half-open [ADateFrom, ADateTo); zero means unbounded.
     // Auto-calls LoadFull; caller should Unload when bulk access ends
     function Find(const AFilter: string; const ADateFrom: TDateTime = 0; const ADateTo: TDateTime = 0;
-      ALangResolver: TLangDisplayResolver = nil): TIntegerArray;
+      ALangResolver: TLangDisplayResolver = nil; ACancel: PBoolean = nil): TIntegerArray;
     function FindByDate(const ADateFrom, ADateTo: TDateTime): TIntegerArray;
     procedure Clear;
     property Index: integer read FIndex;
@@ -925,7 +925,7 @@ begin
 end;
 
 function THistoryManager.Find(const AFilter: string; const ADateFrom: TDateTime = 0; const ADateTo: TDateTime = 0;
-  ALangResolver: TLangDisplayResolver = nil): TIntegerArray;
+  ALangResolver: TLangDisplayResolver = nil; ACancel: PBoolean = nil): TIntegerArray;
 var
   FilterLower: string;
   HasFilter, HasFrom, HasTo: boolean;
@@ -934,6 +934,8 @@ var
   Match: boolean;
   SourceDisplay, TargetDisplay: string;
   DateStr, DateStrIso: string;
+  AllowDate: boolean;
+  Ch: char;
 begin
   Result := nil;
   SetLength(Result, 0);
@@ -961,11 +963,30 @@ begin
   else
     FilterLower := '';
 
+  // Skip expensive date formatting unless the filter could match a date
+  AllowDate := HasFilter;
+  if AllowDate then
+  begin
+    AllowDate := False;
+    for Ch in FilterLower do
+      if CharInSet(Ch, ['0'..'9', '.', '-', ':', ' ']) then
+      begin
+        AllowDate := True;
+        Break;
+      end;
+  end;
+
   SetLength(Result, FItems.Count);
   MatchCount := 0;
 
   for i := 0 to FItems.Count - 1 do
   begin
+    if Assigned(ACancel) and ACancel^ then
+    begin
+      Result := nil;
+      Exit;
+    end;
+
     Item := THistoryItem(FItems[i]);
     Match := True;
 
@@ -983,7 +1004,7 @@ begin
 
       // Date is stored as TDateTime; match against the display form used by
       // the UI plus the ISO form so both "05.11.2025" and "2025-11-05" work
-      if not Match then
+      if (not Match) and AllowDate then
       begin
         DateStr := DateTimeToStr(Item.Timestamp);
         DateStrIso := FormatDateTime('yyyy-mm-dd hh:nn', Item.Timestamp);
