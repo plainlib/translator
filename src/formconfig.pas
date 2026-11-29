@@ -339,7 +339,7 @@ resourcestring
 
 implementation
 
-uses Languages, Network, StringHelper, Base64Utils, Localize, DarkUtils, ControlsHelper, OSUtils;
+uses Languages, Network, StringHelper, Base64Utils, Localize, DarkUtils, ControlsHelper, OSUtils, DialogUtils;
 
   {$R *.lfm}
 
@@ -926,7 +926,7 @@ begin
   NewName := ExtractFileName(ComboConfig.Text);
 
   // Ask user for new config name
-  if not InputQueryLite(ifthen(ACopy, SbCopyConfig.Hint, SbNewConfig.Hint), rnamequestion, NewName) then
+  if not TDialogUtils.InputQueryLite(ifthen(ACopy, SbCopyConfig.Hint, SbNewConfig.Hint), rnamequestion, NewName) then
     Exit; // user pressed Cancel
 
   NewName := Trim(NewName);
