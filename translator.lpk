@@ -119,6 +119,9 @@ SOFTWARE."/>
     </i18n>
     <RequiredPkgs>
       <Item>
+        <PackageName Value="netkit"/>
+      </Item>
+      <Item>
         <PackageName Value="LCL"/>
       </Item>
       <Item>
